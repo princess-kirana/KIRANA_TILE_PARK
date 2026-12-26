@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KIRANA TILE PARK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%}
+body{font-family:"Trebuchet MS",system-ui,sans-serif;color:#6b2450;background:#ffd9ea}
+#app{max-width:480px;height:100%;margin:auto;display:flex;flex-direction:column;padding:8px;position:relative;overflow:hidden;background:linear-gradient(#bfe6ff,#ffe3f0 55%,#b9e59a 56%,#8ecf78)}
+#app.t1{background:linear-gradient(#ffb7a1,#ffe1c2 55%,#d9a0c8 56%,#a878b8)}
+#app.t2{background:linear-gradient(#3d3672,#a77fc0 55%,#4f8f78 56%,#2f6355)}
+button{font:bold 15px inherit;font-family:inherit;border:0;border-radius:18px;padding:11px 14px;color:#fff;background:#e0528f;box-shadow:0 4px #a92f68}
+button:active{transform:translateY(3px);box-shadow:0 1px #a92f68}
+button:disabled{opacity:.5}
+.card{background:#fff6fa;border-radius:22px;padding:14px;text-align:center}
+#menu{overflow:auto;min-height:0;margin:auto;width:100%;display:flex;flex-direction:column;gap:9px;align-items:stretch}
+h1{font-size:30px;text-align:center;color:#fff;text-shadow:0 3px #c23a7a,0 6px 12px #0003}
+.hi{display:flex;gap:8px;align-items:center}
+.hi svg{width:96px;flex:none}
+#game{flex:1;display:none;flex-direction:column;gap:8px;min-height:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pill{background:#fff;border-radius:20px;padding:6px 12px;font-weight:bold}
+#tray{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:#fff9;border:3px solid #fff;border-radius:14px;padding:5px}
+#tray div{aspect-ratio:1;background:#c9548522;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:min(8vw,32px)}
+#area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{position:relative}
+.tile{position:absolute;background:#fff;border:1px solid #d9779f;border-bottom:4px solid #e58bb2;border-radius:9px;display:flex;align-items:center;justify-content:center;line-height:1;animation:pop .25s}
+.tile.lock{filter:brightness(.6)}
+.tile.hint{outline:4px solid #ffc400;animation:bob .5s 4 alternate}
+#tools button{flex:1;padding:9px 2px;font-size:13px}
+#modal{position:absolute;inset:0;background:#4a123acc;display:none;align-items:center;justify-content:center;padding:18px;z-index:999}
+#modal .card{width:100%;max-height:90%;overflow:auto;display:flex;flex-direction:column;gap:9px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.grid button{padding:10px 0}
+.star{position:absolute;top:-40px;font-size:26px;z-index:1000;pointer-events:none;animation:fall 2s forwards}
+.shake{animation:shake .4s 2}
+@keyframes pop{from{transform:scale(.6)}}
+@keyframes bob{to{transform:translateY(-6px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style></head><body>
+<div id="app">
+<div id="menu">
+<h1>KIRANA<br>TILE PARK</h1>
+<div class="card hi">
+<svg viewBox="0 0 100 110" aria-label="Kirana"><path d="M50 4C20 4 12 30 14 55C15 72 6 92 12 104H88C94 92 85 72 86 55C88 30 80 4 50 4Z" fill="#f06ba3"/><ellipse cx="50" cy="50" rx="27" ry="29" fill="#ffd9c2"/><path d="M23 44Q28 18 52 20Q74 21 77 44Q60 40 50 29Q40 41 23 44Z" fill="#ff8fbc"/><g fill="#4a2338"><circle cx="39" cy="53" r="5"/><circle cx="61" cy="53" r="5"/></g><g fill="#fff"><circle cx="41" cy="51" r="1.8"/><circle cx="63" cy="51" r="1.8"/></g><g fill="#ff9aa8" opacity=".7"><circle cx="32" cy="63" r="5"/><circle cx="68" cy="63" r="5"/></g><path d="M43 66Q50 73 57 66" fill="none" stroke="#b33d5e" stroke-width="3" stroke-linecap="round"/><text x="70" y="30" font-size="18">🌸</text></svg>
+<p><b>Assalamu’alaikum!</b><br>Aku Kirana. Yuk rapikan taman bunga ini. 🌷<br><b id="info"></b></p></div>
+<button onclick="play()">▶ MULAI BERMAIN</button>
+<button id="cont" onclick="resume()">⏯ LANJUTKAN</button>
+<button onclick="levels(0)">🗺️ PILIH LEVEL</button>
+<button onclick="shapes()">🧩 TANTANGAN 50 BENTUK</button>
+<button onclick="daily()">🎁 HADIAH HARIAN</button>
+<button onclick="shop()">🪙 TOKO KOIN</button>
+<button onclick="settings()">⚙️ PENGATURAN</button>
+<button onclick="awards()">🏆 PRESTASI</button>
+<button onclick="sync()">☁️ SINKRON GITHUB</button>
+<button onclick="about()">ℹ️ TENTANG GAME</button>
+</div>
+<div id="game">
+<div class="row"><button onclick="quit()">🏠</button><span class="pill" id="lv"></span><span class="pill" id="co"></span><button onclick="pause()">⏸</button></div>
+<div id="tray"></div>
+<div id="area"><div id="board"></div></div>
+<div class="row" id="tools">
+<button onclick="undo()">↩️ UNDO<br>10🪙</button><button onclick="hint()">💡 HINT<br>10🪙</button><button onclick="shuffle()">🔀 SHUFFLE<br>25🪙</button><button onclick="remove()">🧹 REMOVE<br>30🪙</button></div>
+</div>
+<div id="modal"><div class="card" id="box"></div></div>
+</div>
+<script>
+const WA=''; // isi nomor WhatsApp, contoh: '6281234567890'
+// Ikon ubin buatan sendiri (SVG)
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,P=(d,f)=>`<path d="${d}" fill="${f}"/>`,L=(d,c,w=2.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,
+R=(n,f)=>Array.from({length:n},(_,i)=>`<ellipse cx="20" cy="10" rx="5" ry="8" fill="${f}" transform="rotate(${i*360/n} 20 20)"/>`).join(''),eye=(a,b,y)=>C(a,y,2,'#322')+C(b,y,2,'#322');
+const IC=[
+L('M20 22V38','#3a8f3a')+C(20,15,12,'#e8335a')+L('M20 15c4-3 6 4 0 5s-9-6-3-10s14 0 11 8','#a5173c',2),
+R(10,'#ffc321')+C(20,20,7,'#7a4520'),
+L('M20 24V38M20 36q-10-1-10-10q9 1 10 10','#3a8f3a')+P('M10 8l6 6 4-9 4 9 6-6v10q-1 9-10 9t-10-9z','#ff6f91'),
+P('M20 37C10 33 3 22 7 15s9-4 13-4s9-3 13 4s-3 18-13 22z','#f0354b')+P('M11 10l9-6 9 6-9 3z','#3fa34d')+C(14,21,1.3,'#ffe7a0')+C(25,20,1.3,'#ffe7a0')+C(19,28,1.3,'#ffe7a0'),
+P('M20 11q17-8 16 10q-3 20-16 14Q7 41 4 21Q3 3 20 11z','#e32f2f')+L('M20 11q0-6 4-8','#6b4020')+C(12,18,2.5,'#ff9a9a'),
+L('M20 11V3q4 0 8 2','#4b8b2f')+[[12,15],[20,15],[28,15],[16,23],[24,23],[20,31]].map(a=>C(...a,5.5,'#8b4fd1')+C(a[0]-2,a[1]-2,1.3,'#d7b6ff')).join(''),
+P('M2 14h36q-3 22-18 22T2 14z','#3c9a46')+P('M6 14h28q-3 17-14 17T6 14z','#ff4f64')+C(14,20,1.5,'#222')+C(25,20,1.5,'#222')+C(20,26,1.5,'#222'),
+C(20,21,16,'#ff9d1e')+C(20,21,13,'#ffd27a')+L('M20 8v26M7 21h26M11 12l18 18M29 12L11 30','#ff9d1e',2),
+P('M19 19C8 0-4 14 10 22C0 30 12 40 19 24zM21 19C32 0 44 14 30 22C40 30 28 40 21 24z','#3aa7f0')+C(9,14,3,'#ffe45c')+C(31,14,3,'#ffe45c')+L('M20 12v20M20 12l-5-7M20 12l5-7','#3b2a55'),
+C(15,10,7,'#cdeeff')+C(27,11,7,'#cdeeff')+'<ellipse cx="21" cy="25" rx="15" ry="11" fill="#ffca1f"/>'+L('M19 15v20M27 16v18','#3b2b1b',4)+C(11,23,2,'#222'),
+'<ellipse cx="13" cy="11" rx="4" ry="11" fill="#d9c3f5"/><ellipse cx="27" cy="11" rx="4" ry="11" fill="#d9c3f5"/>'+C(20,26,13,'#d9c3f5')+eye(15,25,24)+C(20,29,2,'#e5678f'),
+P('M6 4l9 9h10l9-9v22q-3 12-14 12T6 26z','#f4a340')+eye(14,26,21)+P('M17 26h6l-3 3z','#c2405a')+L('M3 26h8M3 31l8-2M37 26h-8M37 31l-8-2','#754',1.3),
+C(19,22,13,'#35b8b0')+P('M29 16l10 4-9 4z','#ff9d1e')+C(24,18,2,'#222')+P('M8 20q12-2 14 8q-12 6-14-8z','#178079')+L('M16 35v4M23 35v4','#a56'),
+P('M14 20h12l3 17H11z','#f3e0c0')+P('M3 22Q4 3 20 4t17 18z','#d4362c')+C(12,14,3,'#fff')+C(23,10,3,'#fff')+C(30,17,2.5,'#fff'),
+P('M6 34Q2 6 36 4q2 32-30 30z','#6fbf3c')+L('M5 36L28 12M15 26h11M21 20V10','#2f7d25',2),
+P('M16 24h8v14h-8z','#8a5a30')+C(20,14,12,'#2f9e55')+C(11,21,8,'#2f9e55')+C(29,21,8,'#2f9e55'),
+C(12,24,9,'#6cc4f5')+C(22,18,11,'#6cc4f5')+C(30,25,8,'#6cc4f5')+P('M12 25h18v8H12z','#6cc4f5'),
+L('M20 2v36M2 20h36M7 7l26 26M33 7L7 33','#ff9d1e',3)+C(20,20,11,'#ffd42a')+eye(16,24,18)+L('M16 23q4 4 8 0','#a50',2),
+P('M20 2l5 12 13 1-10 9 3 13-11-7-11 7 3-13L2 15l13-1z','#ffc400'),
+P('M27 3A18 18 0 1 0 37 31A15 15 0 0 1 27 3z','#7568d8'),
+L('M27 12l5-9M27 12l10-4','#3a9a3a',3.5)+P('M22 9l9 9L5 38z','#ff7a1e')+L('M19 19l4 4M13 26l4 3','#c84e00',2),
+'<ellipse cx="20" cy="24" rx="17" ry="13" fill="#f57c1f"/>'+L('M20 12q-12 12 0 24M20 12q12 12 0 24','#c2560a',2)+L('M20 11q0-6 5-8','#4b7b2f',4),
+L('M12 28Q14 10 27 4M29 26L27 4','#4b8b2f')+C(11,29,8,'#c4123f')+C(29,28,8,'#c4123f')+C(8,26,2,'#ff8aa5')+C(26,25,2,'#ff8aa5'),
+C(20,23,15,'#ffad8f')+L('M20 9q-7 12 0 28','#e8735f')+P('M20 9q2-9 13-6q-2 9-13 6z','#3fa34d'),
+L('M20 20q2 12 8 18','#2f7d25')+[[13,13],[27,13],[13,26],[27,26]].map(a=>C(...a,7.5,'#27b364')).join('')+C(20,20,3,'#b8f0c8'),
+C(20,11,8,'#ff6fae')+C(20,11,3,'#ffe45c')+L('M20 18v8','#3a8f3a')+P('M8 24h24l-4 15H12z','#c96a3b')+P('M6 22h28v5H6z','#a9522a'),
+L('M10 30V18h7M30 26V14h-7','#2f9e55',6)+L('M20 32V8','#2f9e55',11)+P('M9 32h22l-3 7H12z','#c96a3b')+C(20,5,3,'#ff6fae'),
+P('M2 36q10-8 36-2v3H2z','#9bd05a')+P('M30 35l2-18h4l-2 19z','#9bd05a')+C(18,23,13,'#d9893f')+L('M18 23c4-2 4 6-2 5s-6-11 3-12s11 9 6 15','#8a4a18',2)+C(34,15,2,'#222'),
+L('M4 32a16 16 0 0 1 32 0','#f0354b',5)+L('M9 32a11 11 0 0 1 22 0','#ffc400',5)+L('M14 32a6 6 0 0 1 12 0','#3aa7f0',5),
+P('M7 19h26v19H7z','#ffe2a8')+P('M2 21L20 4l18 17z','#d9486e')+P('M16 27h8v11h-8z','#8a5a30')+C(12,26,3,'#6cc4f5')+C(28,26,3,'#6cc4f5')
+].map(x=>`<svg viewBox="0 0 40 40" width="86%" height="86%">${x}</svg>`);
+// Bentuk tumpukan (satuan setengah ubin). Q = seperempat bentuk yang dicerminkan
+const M=rows=>rows.flatMap((r,y)=>[...r].map((c,x)=>c=='X'?[x*2,y*2]:0).filter(Boolean));
+const Q=a=>[...new Map(a.flatMap(([x,y])=>[[x,y],[12-x,y],[x,14-y],[12-x,14-y]]).map(p=>[p+'',p])).values()];
+const SHAPES=[
+M(['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...']),
+Q([[0,0],[1,1],[2,2],[3,3],[4,4],[5,6],[5,0],[0,7]]),
+Q([[0,0],[2,0],[4,0],[0,2],[0,4],[1,1],[2,2],[5,6],[3,7],[6,4]]),
+Q([[0,0],[2,0],[2,2],[4,3],[5,4],[6,3],[2,6],[4,7],[6,7]]),
+M(['XX...XX','XXX.XXX','XXXXXXX','.XXXXX.','XXXXXXX','XX.X.XX']),
+M(['...X...','..XXX..','.XXXXX.','XXXXXXX','.XXXXX.','..XXX..','...X...'])];
+const H=h=>M([...h].map(d=>{const b=parseInt(d,16).toString(2).padStart(4,"0").replace(/0/g,".").replace(/1/g,"X");return b+[...b.slice(0,3)].reverse().join("")}));
+SHAPES.push(...["013737f1","137ff666","001337ff","ff773311","f73137f0","033ff330","8c6336c8","0f8888f0","f8bbbb8f","37cccc73","0cccffcc","ff1111ff","fff33333","8cc66331","8ceeba88","888abec8","009bfff0","fff73137","377f3133","36633132","37ff3330","37ff1113","13773157","008cef73","a47ff7a4","377f9fb6","377ffffa","4273fbac","37fddf75","13377f01","137ff731","217ffff3","11fff76c","95377359","36f79f63","13f1199f","1337337d","13133777","000fffcc","08cceeff","5a5a5a5a","ff00ff00","aaaaaaaa","84218421"].map(H));
+const NAMES="Hati,Silang Tangga,Empat Sudut,Salju,Kupu-kupu,Berlian,Pohon,Rumah,Piramida,Corong,Jam Pasir,Plus,Silang,Kotak,Bingkai,Cincin,Huruf H,Huruf I,Huruf T,Huruf V,Huruf M,Huruf W,Mahkota,Piala,Lampu,Kunci,Jamur,Payung,Ikan,Burung,Kepiting,Robot,Hantu,Alien,Tengkorak,Lonceng,Daun,Apel,Bintang,Matahari,Bunga,Jangkar,Roket,Menara,Jembatan,Tangga,Papan Catur,Garis,Pilar,Zigzag".split(",");
+// Salinan di bawah digeser ke tengah; ubin teratas selalu membentuk pola utuh
+function layout(shape,n){let P=[];for(let k=0;P.length<n;k++)P=shape.map(([x,y])=>({x:x+(k%2)*Math.sign(6-x),y:y+(k%2)*Math.sign(7-y),s:0})).concat(P);P=P.slice(-n);
+P.forEach((p,i)=>p.z=P.slice(0,i).reduce((z,q)=>Math.abs(q.x-p.x)<2&&Math.abs(q.y-p.y)<2?Math.max(z,q.z+1):z,0));return P}
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+function mix(a,r){for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const covered=(T,i)=>T.some(b=>b.s==0&&b.z>T[i].z&&Math.abs(b.x-T[i].x)<2&&Math.abs(b.y-T[i].y)<2);
+// Urutan pengambilan yang pasti sah untuk semua ubin di papan
+function path(T,r){const C=T.map(t=>({...t})),o=[];for(;;){const f=C.map((t,i)=>i).filter(i=>C[i].s==0&&!covered(C,i));if(!f.length)return o;const i=f[r()*f.length|0];C[i].s=2;o.push(i)}}
+const spread=l=>l<=5?1:l<=20?2:3;
+// Tiap kelompok k jenis diacak di sepanjang urutan solusi (maksimal 6 ubin tertahan)
+function fill(T,order,types,k,r){for(let g=0;g<types.length;g+=k){const part=types.slice(g,g+k),bag=mix(part.flatMap(t=>[t,t,t]),r);bag.forEach(t=>T[order.shift()].t=t)}}
+function make(l,sh){const r=rng(l*7919),P=SHAPES[sh??(l-1)%SHAPES.length],n=3*Math.min(50,Math.max(12+Math.floor(l/2.5),Math.ceil(P.length/3))),T=layout(P,n);
+const nt=Math.min(30,6+Math.floor(l/3)),pool=mix(IC.map((_,i)=>i),r).slice(0,nt),types=mix(Array.from({length:n/3},(_,i)=>pool[i%nt]),r),sol=path(T,r);
+fill(T,sol.slice(),types,spread(l),r);return{T,sol}}
+// Masukkan ubin ke penyimpanan; hasil: 'no','ok','match','win','lose'
+function take(S,i){const T=S.T;if(!T[i]||T[i].s!=0||covered(T,i)||S.tray.length>=7)return'no';T[i].s=1;const t=T[i].t;let at=S.tray.map(j=>T[j].t).lastIndexOf(t);S.tray.splice(at<0?S.tray.length:at+1,0,i);
+const same=S.tray.filter(j=>T[j].t==t);if(same.length==3){same.forEach(j=>T[j].s=2);S.tray=S.tray.filter(j=>T[j].s==1);return T.every(a=>a.s==2)?'win':'match'}return S.tray.length>=7?'lose':'ok'}
+function reshuffle(S){const T=S.T,r=Math.random,c={},types=[];S.tray.forEach(i=>c[T[i].t]=(c[T[i].t]||0)+1);
+const left={};T.forEach(a=>{if(a.s==0)left[a.t]=(left[a.t]||0)+1});const order=path(T,r);
+Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(t=>{for(let k=c[t];k<3;k++){T[order.shift()].t=+t;left[t]--}});
+for(const t in left)for(let k=0;k<left[t];k+=3)types.push(+t);fill(T,order,mix(types,r),spread(S.l),r)}
+function clearOne(S){const T=S.T,i=S.tray[S.tray.length-1],t=T[i].t;let need=3;S.tray.filter(j=>T[j].t==t).forEach(j=>{T[j].s=2;need--});T.forEach(a=>{if(need&&a.s==0&&a.t==t){a.s=2;need--}});S.tray=S.tray.filter(j=>T[j].s==1);return T.every(a=>a.s==2)}
+
+const $=id=>document.getElementById(id),KEY='kiranaTile';
+let D={coin:100,open:1,last:1,stars:{},sound:1,music:1,day:'',streak:0,theme:0,owned:[0],save:null},S=null,hist=[],paused=false,ac,beat=0;
+try{Object.assign(D,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+function store(){D.save=S;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function tone(f,d=.1,v=.12){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx=(...f)=>D.sound&&f.forEach((x,i)=>setTimeout(()=>tone(x),i*80));
+setInterval(()=>{if(D.music&&ac&&!paused&&!document.hidden)tone([523,659,784,659,587,698,880,698][beat++%8],.45,.035)},480);
+function modal(h,btns){$('box').innerHTML=h;(btns||[['Tutup']]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{close();fn&&fn()};$('box').appendChild(b)});$('modal').style.display='flex'}
+function close(){$('modal').style.display='none';paused=false}
+function home(){$('game').style.display='none';$('menu').style.display='flex';$('cont').style.display=D.save?'':'none';$('app').className='t'+D.theme;$('info').textContent=`Level ${D.last}, koin ${D.coin} 🪙`}
+function show(){$('menu').style.display='none';$('game').style.display='flex';draw()}
+function start(l){S={l,...make(l),tray:[],used:0};delete S.sol;hist=[];D.last=l;store();show()}
+function startC(k){const l=40+k*2;S={l,c:k+1,...make(l,k),tray:[],used:0};delete S.sol;hist=[];store();show()}
+const again=()=>S.c?startC(S.c-1):start(S.l);
+function shapes(){const d=D.done||{};modal(`<h3>Tantangan 50 Bentuk (${Object.keys(d).length}/50)</h3><div class="grid" style="grid-template-columns:1fr 1fr">`+NAMES.map((n,k)=>`<button style="padding:9px 4px;font-size:13px" onclick="close();startC(${k})">${d[k]?'✅':k+1+'.'} ${n}</button>`).join('')+'</div>')}
+function resume(){if(D.save){S=D.save;hist=[];show();if(S.tray.length>=7)lose()}}
+function play(){D.save?modal('<p>Mulai ulang level? Permainan yang tersimpan akan diganti.</p>',[['Lanjutkan permainan',resume],['Mulai baru',()=>start(D.last)],['Batal']]):start(D.last)}
+function draw(){if(!S)return;$('lv').textContent=S.c?NAMES[S.c-1]:'Level '+S.l;$('co').textContent='🪙 '+D.coin;
+$('tray').innerHTML=Array.from({length:7},(_,k)=>`<div>${k<S.tray.length?IC[S.T[S.tray[k]].t]:''}</div>`).join('');
+const a=$('area'),u=Math.min(a.clientWidth/14,a.clientHeight/16),B=$('board');B.style.width=u*14+'px';B.style.height=u*16+'px';B.innerHTML='';
+S.T.forEach((t,i)=>{if(t.s)return;const e=document.createElement('div');e.className='tile'+(covered(S.T,i)?' lock':'');e.dataset.i=i;e.innerHTML=IC[t.t];e.style.cssText=`left:${t.x*u}px;top:${t.y*u}px;width:${u*2-1}px;height:${u*2-1}px;font-size:${u*1.35}px;z-index:${t.z+1};animation:none`;e.onclick=()=>tap(i);B.appendChild(e)})}
+const snap=()=>JSON.stringify([S.T,S.tray]);
+function tap(i){if(paused)return;const before=snap(),res=take(S,i);if(res=='no')return;hist.push(before);sfx(...(res=='match'?[660,880,1100]:[520]));after(res)}
+function after(res){store();draw();if(res=='win')win();if(res=='lose')lose()}
+function winC(){const k=S.c-1;D.done={...D.done,[k]:1};D.coin+=30;S=null;store();if(ls('kGist'))upload(true);sfx(523,659,784,1046);modal('<h2>Bentuk selesai! 🎉</h2><p>+30 koin</p>',[['Bentuk berikutnya',()=>startC((k+1)%50)],['Daftar bentuk',()=>{home();shapes()}],['Menu',home]])}
+function win(){if(S.c)return winC();const l=S.l,stars=S.used==0?3:S.used<3?2:1,gain=20+Math.min(D.streak,5)*5;D.coin+=gain;D.streak++;D.stars[l]=Math.max(stars,D.stars[l]||0);D.open=Math.max(D.open,l+1);D.last=Math.min(5000,l+1);S=null;store();if(ls('kGist'))upload(true);sfx(523,659,784,1046);
+for(let k=0;k<24;k++){const e=document.createElement('span');e.className='star';e.textContent='⭐';e.style.left=Math.random()*90+'%';e.style.animationDelay=Math.random()+'s';$('app').appendChild(e);setTimeout(()=>e.remove(),3200)}
+modal(`<h2>Menang! 🎉</h2><p style="font-size:34px">${'⭐'.repeat(stars)}</p><p>+${gain} koin (beruntun ${D.streak}x)</p>`,[['Level berikutnya',()=>start(D.last)],['Main ulang',()=>start(l)],['Menu',home]])}
+function lose(){D.streak=0;store();sfx(300,220,160);$('tray').classList.add('shake');setTimeout(()=>$('tray').classList.remove('shake'),900);
+modal('<h2>Penyimpanan penuh 😢</h2><p>Coba lagi, ya.</p>',[['Undo (10🪙)',()=>{undo();if(S.tray.length>=7)lose()}],['Main ulang',again],['Menu',()=>{S=null;store();home()}]])}
+function pay(c){if(D.coin<c){modal('<p>Koin belum cukup. Menangkan level atau ambil hadiah harian.</p>',S&&S.tray.length>=7?[['Kembali',lose]]:null);return false}D.coin-=c;S.used++;return true}
+function undo(){if(hist.length&&pay(10)){[S.T,S.tray]=JSON.parse(hist.pop());after('ok')}}
+function hint(){const T=S.T,free=T.map((_,i)=>i).filter(i=>T[i].s==0&&!covered(T,i));if(!free.length||!pay(10))return;
+const n=(a,t)=>a.filter(i=>T[i].t==t).length,score=i=>n(S.tray,T[i].t)*10+n(free,T[i].t),best=free.sort((a,b)=>score(b)-score(a))[0];store();draw();$('board').querySelector(`[data-i="${best}"]`).classList.add('hint')}
+function shuffle(){if(S.T.some(a=>a.s==0)&&pay(25)){reshuffle(S);hist=[];after('ok')}}
+function remove(){if(S.tray.length&&pay(30)){const w=clearOne(S);hist=[];after(w?'win':'ok')}}
+function pause(){modal('<h2>Jeda ⏸</h2>',[['Lanjut main'],['Ulangi level',again],['Menu',home]]);paused=true}
+function quit(){modal('<p>Keluar ke menu? Progres disimpan.</p>',[['Ya, keluar',home],['Batal']])}
+function levels(p){p=Math.max(0,Math.min(199,p));const tier=l=>l<=10?'Mudah':l<=30?'Menengah':l<=60?'Sulit':l<=100?'Sangat sulit':'Ahli';let h=`<h3>Pilih level (${tier(p*25+1)})</h3><div class="grid">`;for(let l=p*25+1;l<=p*25+25;l++)h+=`<button ${l>D.open?'disabled':''} onclick="close();start(${l})">${l}<br><small>${'★'.repeat(D.stars[l]||0)||'·'}</small></button>`;
+modal(h+'</div>',[...(p?[['◀ Sebelumnya',()=>levels(p-1)]]:[]),['Berikutnya ▶',()=>levels(p+1)],['Ke level terbuka ⏩',()=>levels(Math.floor((D.open-1)/25))],['Tutup']])}
+function daily(){const d=new Date().toDateString();if(D.day==d)return modal('<p>Hadiah hari ini sudah diambil. Kembali besok! 🌙</p>');D.day=d;D.coin+=50;store();home();sfx(784,1046);modal('<h2>🎁 +50 koin</h2>')}
+function shop(){const names=['Taman Pagi','Taman Senja','Taman Malam'];modal(`<h3>Toko koin (🪙 ${D.coin})</h3><p>Tukar koin dengan tema taman. Tanpa uang asli.</p>`,[...names.map((n,i)=>[n+(D.theme==i?' ✓':D.owned.includes(i)?'':' (150🪙)'),()=>{if(!D.owned.includes(i)){if(D.coin<150)return modal('<p>Koin belum cukup.</p>');D.coin-=150;D.owned.push(i)}D.theme=i;store();home()}]),['Tutup']])}
+function settings(){modal('<h3>Pengaturan</h3>',[['Efek suara: '+(D.sound?'Nyala':'Mati'),()=>{D.sound^=1;store();settings()}],['Musik: '+(D.music?'Nyala':'Mati'),()=>{D.music^=1;tone(523);store();settings()}],['Hapus semua progres',()=>modal('<p>Hapus semua progres?</p>',[['Ya, hapus',()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}],['Batal']])],['Tutup']])}
+function awards(){const v=Object.values(D.stars),n=v.length,s=v.reduce((a,b)=>a+b,0);modal(`<h3>Prestasi</h3><p>Total bintang: ${s} ⭐</p>`+[['🌱 Tunas pertama',n>=1],['🌷 10 level',n>=10],['🌻 50 level',n>=50],['👑 100 level',n>=100],['✨ 100 bintang',s>=100],['🔥 Beruntun 5x',D.streak>=5]].map(([a,ok])=>`<p>${ok?'✅':'🔒'} ${a}</p>`).join(''))}
+function share(){const data={title:'KIRANA TILE PARK',text:'Yuk main KIRANA TILE PARK! '+(location.protocol.startsWith('http')?location.href:'')};if(navigator.share)navigator.share(data).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(data.text)}
+function about(){modal('<h2>KIRANA TILE PARK</h2><p>Creator: KIRANA CANTIK<br>Version: 01</p><p>Game ini boleh dimainkan dan dibagikan secara gratis.</p>',[['📤 BAGIKAN GAME',share],['💬 KRITIK DAN SARAN',()=>location.href=`https://wa.me/${WA}?text=`+encodeURIComponent('Kritik dan saran KIRANA TILE PARK: ')],['Tutup']])}
+addEventListener('resize',()=>{if($('game').style.display=='flex')draw()});
+// Sinkron progres lewat Gist rahasia; token hanya disimpan di HP ini
+const FILE='kirana-tile-park.json',ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}return''};
+async function gh(path,method,body){const r=await fetch('https://api.github.com'+path,{method:method||'GET',cache:'no-store',headers:{Authorization:'Bearer '+ls('kToken'),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});if(!r.ok)throw Error(r.status==401?'Token salah atau kedaluwarsa.':'GitHub menolak ('+r.status+'). Cek izin gist.');return r.json()}
+async function findGist(){const id=ls('kGist');if(id)return id;const g=(await gh('/gists?per_page=100')).find(g=>g.files[FILE]);return g?g.id:''}
+async function upload(quiet){try{const id=await findGist(),body={public:false,files:{[FILE]:{content:JSON.stringify(D)}}},g=await gh(id?'/gists/'+id:'/gists',id?'PATCH':'POST',body);ls('kGist',g.id);if(!quiet)modal('<p>✅ Progres tersimpan di GitHub.</p>')}catch(e){if(!quiet)modal('<p>Gagal menyimpan. '+e.message+'</p>')}}
+async function download(){try{const id=await findGist();if(!id)return modal('<p>Belum ada data di GitHub.</p>');const n=JSON.parse((await gh('/gists/'+id)).files[FILE].content);if(!(n.open>=1&&n.coin>=0))throw Error('Data rusak.');ls('kGist',id);Object.assign(D,n);S=D.save;hist=[];store();home();modal('<p>✅ Progres dipulihkan. Level '+D.last+'.</p>')}catch(e){modal('<p>Gagal mengambil. '+e.message+'</p>')}}
+function sync(){if(!ls('kToken'))return modal('<h3>Sinkron GitHub</h3><p>Tempel token GitHub dengan izin <b>gist</b> saja.</p><input id="tk" type="password" style="padding:10px;width:100%">',[['Hubungkan',()=>{ls('kToken',$('tk').value.trim());sync()}],['Batal']]);
+modal('<h3>Sinkron GitHub</h3><p>Setelah sekali Simpan atau Ambil, progres terkirim otomatis tiap menang.</p>',[['⬆️ Simpan ke GitHub',()=>modal('<p>Timpa data di GitHub dengan progres HP ini?</p>',[['Ya, simpan',()=>upload()],['Batal']])],['⬇️ Ambil dari GitHub',()=>modal('<p>Timpa progres HP ini dengan data GitHub?</p>',[['Ya, ambil',download],['Batal']])],['Putuskan',()=>{ls('kToken','');ls('kGist','')}],['Tutup']])}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+home();
+</script></body></html>
