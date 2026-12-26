@@ -19,6 +19,7 @@ h1{font-size:30px;text-align:center;color:#fff;text-shadow:0 3px #c23a7a,0 6px 1
 .hi svg{width:96px;flex:none}
 #game{flex:1;display:none;flex-direction:column;gap:8px;min-height:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+input{padding:10px;width:100%;border:2px solid #e0528f;border-radius:12px;font-size:15px;user-select:text}
 .pill{background:#fff;border-radius:20px;padding:6px 12px;font-weight:bold}
 #tray{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:#fff9;border:3px solid #fff;border-radius:14px;padding:5px}
 #tray div{aspect-ratio:1;background:#c9548522;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:min(8vw,32px)}
@@ -49,7 +50,8 @@ h1{font-size:30px;text-align:center;color:#fff;text-shadow:0 3px #c23a7a,0 6px 1
 <button onclick="play()">▶ MULAI BERMAIN</button>
 <button id="cont" onclick="resume()">⏯ LANJUTKAN</button>
 <button onclick="levels(0)">🗺️ PILIH LEVEL</button>
-<button onclick="shapes()">🧩 TANTANGAN 50 BENTUK</button>
+<button onclick="shapes()">🧩 TANTANGAN 100 BENTUK</button>
+<button onclick="voices()">🎙️ SUARA KIRANA</button>
 <button onclick="daily()">🎁 HADIAH HARIAN</button>
 <button onclick="shop()">🪙 TOKO KOIN</button>
 <button onclick="settings()">⚙️ PENGATURAN</button>
@@ -58,7 +60,7 @@ h1{font-size:30px;text-align:center;color:#fff;text-shadow:0 3px #c23a7a,0 6px 1
 <button onclick="about()">ℹ️ TENTANG GAME</button>
 </div>
 <div id="game">
-<div class="row"><button onclick="quit()">🏠</button><span class="pill" id="lv"></span><span class="pill" id="co"></span><button onclick="pause()">⏸</button></div>
+<div class="row"><button onclick="quit()">🏠</button><span class="pill" id="lv"></span><span class="pill" id="tm"></span><span class="pill" id="co"></span><button onclick="pause()">⏸</button></div>
 <div id="tray"></div>
 <div id="area"><div id="board"></div></div>
 <div class="row" id="tools">
@@ -116,6 +118,8 @@ M(['...X...','..XXX..','.XXXXX.','XXXXXXX','.XXXXX.','..XXX..','...X...'])];
 const H=h=>M([...h].map(d=>{const b=parseInt(d,16).toString(2).padStart(4,"0").replace(/0/g,".").replace(/1/g,"X");return b+[...b.slice(0,3)].reverse().join("")}));
 SHAPES.push(...["013737f1","137ff666","001337ff","ff773311","f73137f0","033ff330","8c6336c8","0f8888f0","f8bbbb8f","37cccc73","0cccffcc","ff1111ff","fff33333","8cc66331","8ceeba88","888abec8","009bfff0","fff73137","377f3133","36633132","37ff3330","37ff1113","13773157","008cef73","a47ff7a4","377f9fb6","377ffffa","4273fbac","37fddf75","13377f01","137ff731","217ffff3","11fff76c","95377359","36f79f63","13f1199f","1337337d","13133777","000fffcc","08cceeff","5a5a5a5a","ff00ff00","aaaaaaaa","84218421"].map(H));
 const NAMES="Hati,Silang Tangga,Empat Sudut,Salju,Kupu-kupu,Berlian,Pohon,Rumah,Piramida,Corong,Jam Pasir,Plus,Silang,Kotak,Bingkai,Cincin,Huruf H,Huruf I,Huruf T,Huruf V,Huruf M,Huruf W,Mahkota,Piala,Lampu,Kunci,Jamur,Payung,Ikan,Burung,Kepiting,Robot,Hantu,Alien,Tengkorak,Lonceng,Daun,Apel,Bintang,Matahari,Bunga,Jangkar,Roket,Menara,Jembatan,Tangga,Papan Catur,Garis,Pilar,Zigzag".split(",");
+// 50 motif simetris tambahan
+{const r=rng(2027),d='123456789abcdef',seen=new Set(SHAPES.map(s=>s.map(String).sort()+''));while(SHAPES.length<100){const a=Array.from({length:4},()=>r()<.12?'0':d[r()*15|0]),m=H([...a,...[...a].reverse()].join('')),k=m.map(String).sort()+'';if(m.length>=18&&m.length<=42&&!seen.has(k)){seen.add(k);SHAPES.push(m);NAMES.push('Motif '+(SHAPES.length-50))}}}
 // Salinan di bawah digeser ke tengah; ubin teratas selalu membentuk pola utuh
 function layout(shape,n){let P=[];for(let k=0;P.length<n;k++)P=shape.map(([x,y])=>({x:x+(k%2)*Math.sign(6-x),y:y+(k%2)*Math.sign(7-y),s:0})).concat(P);P=P.slice(-n);
 P.forEach((p,i)=>p.z=P.slice(0,i).reduce((z,q)=>Math.abs(q.x-p.x)<2&&Math.abs(q.y-p.y)<2?Math.max(z,q.z+1):z,0));return P}
@@ -150,24 +154,24 @@ function modal(h,btns){$('box').innerHTML=h;(btns||[['Tutup']]).forEach(([label,
 function close(){$('modal').style.display='none';paused=false}
 function home(){$('game').style.display='none';$('menu').style.display='flex';$('cont').style.display=D.save?'':'none';$('app').className='t'+D.theme;$('info').textContent=`Level ${D.last}, koin ${D.coin} 🪙`}
 function show(){$('menu').style.display='none';$('game').style.display='flex';draw()}
-function start(l){S={l,...make(l),tray:[],used:0};delete S.sol;hist=[];D.last=l;store();show()}
-function startC(k){const l=40+k*2;S={l,c:k+1,...make(l,k),tray:[],used:0};delete S.sol;hist=[];store();show()}
+function start(l){say('mulai');S={l,...make(l),tray:[],used:0};delete S.sol;hist=[];D.last=l;store();show()}
+function startC(k){say('mulai');const l=40+k*2;S={l,c:k+1,...make(l,k),tray:[],used:0};delete S.sol;hist=[];store();show()}
 const again=()=>S.c?startC(S.c-1):start(S.l);
-function shapes(){const d=D.done||{};modal(`<h3>Tantangan 50 Bentuk (${Object.keys(d).length}/50)</h3><div class="grid" style="grid-template-columns:1fr 1fr">`+NAMES.map((n,k)=>`<button style="padding:9px 4px;font-size:13px" onclick="close();startC(${k})">${d[k]?'✅':k+1+'.'} ${n}</button>`).join('')+'</div>')}
+function shapes(){const d=D.done||{};modal(`<h3>Tantangan 100 Bentuk (${Object.keys(d).length}/100)</h3><div class="grid" style="grid-template-columns:1fr 1fr">`+NAMES.map((n,k)=>`<button style="padding:9px 4px;font-size:13px" onclick="close();startC(${k})">${d[k]?'✅':k+1+'.'} ${n}</button>`).join('')+'</div>')}
 function resume(){if(D.save){S=D.save;hist=[];show();if(S.tray.length>=7)lose()}}
 function play(){D.save?modal('<p>Mulai ulang level? Permainan yang tersimpan akan diganti.</p>',[['Lanjutkan permainan',resume],['Mulai baru',()=>start(D.last)],['Batal']]):start(D.last)}
-function draw(){if(!S)return;$('lv').textContent=S.c?NAMES[S.c-1]:'Level '+S.l;$('co').textContent='🪙 '+D.coin;
+function draw(){if(!S)return;S.t??=S.T.length*4;clock();$('lv').textContent=S.c?NAMES[S.c-1]:'Level '+S.l;$('co').textContent='🪙 '+D.coin;
 $('tray').innerHTML=Array.from({length:7},(_,k)=>`<div>${k<S.tray.length?IC[S.T[S.tray[k]].t]:''}</div>`).join('');
 const a=$('area'),u=Math.min(a.clientWidth/14,a.clientHeight/16),B=$('board');B.style.width=u*14+'px';B.style.height=u*16+'px';B.innerHTML='';
 S.T.forEach((t,i)=>{if(t.s)return;const e=document.createElement('div');e.className='tile'+(covered(S.T,i)?' lock':'');e.dataset.i=i;e.innerHTML=IC[t.t];e.style.cssText=`left:${t.x*u}px;top:${t.y*u}px;width:${u*2-1}px;height:${u*2-1}px;font-size:${u*1.35}px;z-index:${t.z+1};animation:none`;e.onclick=()=>tap(i);B.appendChild(e)})}
 const snap=()=>JSON.stringify([S.T,S.tray]);
-function tap(i){if(paused)return;const before=snap(),res=take(S,i);if(res=='no')return;hist.push(before);sfx(...(res=='match'?[660,880,1100]:[520]));after(res)}
+function tap(i){if(paused)return;const before=snap(),res=take(S,i);if(res=='no')return;hist.push(before);sfx(...(res=='match'?[660,880,1100]:[520]));if(res=='match'&&++combo%3==0)say('cocok');after(res)}
 function after(res){store();draw();if(res=='win')win();if(res=='lose')lose()}
-function winC(){const k=S.c-1;D.done={...D.done,[k]:1};D.coin+=30;S=null;store();if(ls('kGist'))upload(true);sfx(523,659,784,1046);modal('<h2>Bentuk selesai! 🎉</h2><p>+30 koin</p>',[['Bentuk berikutnya',()=>startC((k+1)%50)],['Daftar bentuk',()=>{home();shapes()}],['Menu',home]])}
-function win(){if(S.c)return winC();const l=S.l,stars=S.used==0?3:S.used<3?2:1,gain=20+Math.min(D.streak,5)*5;D.coin+=gain;D.streak++;D.stars[l]=Math.max(stars,D.stars[l]||0);D.open=Math.max(D.open,l+1);D.last=Math.min(5000,l+1);S=null;store();if(ls('kGist'))upload(true);sfx(523,659,784,1046);
+function winC(){const k=S.c-1;D.done={...D.done,[k]:1};D.coin+=30;S=null;store();if(ls('kGist'))upload(true);sfx(523,659,784,1046);modal('<h2>Bentuk selesai! 🎉</h2><p>+30 koin</p>',[['Bentuk berikutnya',()=>startC((k+1)%SHAPES.length)],['Daftar bentuk',()=>{home();shapes()}],['Menu',home]])}
+function win(){say('menang');if(S.c)return winC();const l=S.l,stars=S.used==0?3:S.used<3?2:1,gain=20+Math.min(D.streak,5)*5;D.coin+=gain;D.streak++;D.stars[l]=Math.max(stars,D.stars[l]||0);D.open=Math.max(D.open,l+1);D.last=Math.min(5000,l+1);S=null;store();if(ls('kGist'))upload(true);sfx(523,659,784,1046);
 for(let k=0;k<24;k++){const e=document.createElement('span');e.className='star';e.textContent='⭐';e.style.left=Math.random()*90+'%';e.style.animationDelay=Math.random()+'s';$('app').appendChild(e);setTimeout(()=>e.remove(),3200)}
 modal(`<h2>Menang! 🎉</h2><p style="font-size:34px">${'⭐'.repeat(stars)}</p><p>+${gain} koin (beruntun ${D.streak}x)</p>`,[['Level berikutnya',()=>start(D.last)],['Main ulang',()=>start(l)],['Menu',home]])}
-function lose(){D.streak=0;store();sfx(300,220,160);$('tray').classList.add('shake');setTimeout(()=>$('tray').classList.remove('shake'),900);
+function lose(){say('kalah');D.streak=0;store();sfx(300,220,160);$('tray').classList.add('shake');setTimeout(()=>$('tray').classList.remove('shake'),900);
 modal('<h2>Penyimpanan penuh 😢</h2><p>Coba lagi, ya.</p>',[['Undo (10🪙)',()=>{undo();if(S.tray.length>=7)lose()}],['Main ulang',again],['Menu',()=>{S=null;store();home()}]])}
 function pay(c){if(D.coin<c){modal('<p>Koin belum cukup. Menangkan level atau ambil hadiah harian.</p>',S&&S.tray.length>=7?[['Kembali',lose]]:null);return false}D.coin-=c;S.used++;return true}
 function undo(){if(hist.length&&pay(10)){[S.T,S.tray]=JSON.parse(hist.pop());after('ok')}}
@@ -194,6 +198,21 @@ async function upload(quiet){try{const id=await findGist(),body={public:false,fi
 async function download(){try{const id=await findGist();if(!id)return modal('<p>Belum ada data di GitHub.</p>');const n=JSON.parse((await gh('/gists/'+id)).files[FILE].content);if(!(n.open>=1&&n.coin>=0))throw Error('Data rusak.');ls('kGist',id);Object.assign(D,n);S=D.save;hist=[];store();home();modal('<p>✅ Progres dipulihkan. Level '+D.last+'.</p>')}catch(e){modal('<p>Gagal mengambil. '+e.message+'</p>')}}
 function sync(){if(!ls('kToken'))return modal('<h3>Sinkron GitHub</h3><p>Tempel token GitHub dengan izin <b>gist</b> saja.</p><input id="tk" type="password" style="padding:10px;width:100%">',[['Hubungkan',()=>{ls('kToken',$('tk').value.trim());sync()}],['Batal']]);
 modal('<h3>Sinkron GitHub</h3><p>Setelah sekali Simpan atau Ambil, progres terkirim otomatis tiap menang.</p>',[['⬆️ Simpan ke GitHub',()=>modal('<p>Timpa data di GitHub dengan progres HP ini?</p>',[['Ya, simpan',()=>upload()],['Batal']])],['⬇️ Ambil dari GitHub',()=>modal('<p>Timpa progres HP ini dengan data GitHub?</p>',[['Ya, ambil',download],['Batal']])],['Putuskan',()=>{ls('kToken','');ls('kGist','')}],['Tutup']])}
+// Batas waktu: berhenti saat jeda, ada jendela, atau layar ditutup
+function clock(){const t=Math.max(0,S.t);$('tm').textContent='⏱ '+(t/60|0)+':'+String(t%60).padStart(2,'0');$('tm').style.color=t<=20?'#d00':''}
+setInterval(()=>{if(!S||document.hidden||$('game').style.display!='flex'||$('modal').style.display=='flex')return;if(S.t>0){S.t--;clock();if(S.t==20)say('waktu');if(S.t%5==0)store()}if(S.t<=0)timeUp()},1000);
+function timeUp(){D.streak=0;store();say('kalah');modal('<h2>Waktu habis ⏰</h2>',[['+60 detik (20🪙)',()=>{if(pay(20)){S.t=60;store();draw()}}],['Main ulang',again],['Menu',()=>{S=null;store();home()}]])}
+// Suara Kirana: rekaman sendiri, atau teks yang dibacakan HP
+const PH={sapa:['Sapaan','Assalamualaikum! Selamat datang di taman Kirana.'],mulai:['Mulai level','Semangat, hati! Kamu pasti bisa.'],cocok:['Saat cocok','Hebat! Lanjutkan.'],waktu:['Waktu hampir habis','Ayo cepat, waktunya tinggal sedikit.'],menang:['Menang','Masya Allah, kamu keren sekali!'],kalah:['Kalah','Tidak apa-apa, coba lagi ya, sayang.']};
+let V={on:1,text:{},audio:{}},combo=0,player;try{Object.assign(V,JSON.parse(ls('kVoice')))}catch(e){}
+const saveV=()=>{try{localStorage.setItem('kVoice',JSON.stringify(V));return true}catch(e){return false}};
+function say(k){if(!V.on)return;try{if(player)player.pause();if(window.speechSynthesis)speechSynthesis.cancel();if(V.audio[k]){player=new Audio(V.audio[k]);player.play().catch(()=>{})}else{const u=new SpeechSynthesisUtterance(V.text[k]||PH[k][1]);u.lang='id-ID';u.pitch=1.4;speechSynthesis.speak(u)}}catch(e){}}
+function voices(){modal('<h3>Suara Kirana</h3><p>Pilih kalimat untuk diubah atau direkam.</p>',[...Object.keys(PH).map(k=>[PH[k][0]+(V.audio[k]?' 🎙️':''),()=>edit(k)]),['Suara: '+(V.on?'Nyala':'Mati'),()=>{V.on^=1;saveV();voices()}],['Tutup']])}
+function edit(k){const keep=()=>{V.text[k]=$('tx').value.trim();saveV()};modal(`<h3>${PH[k][0]}</h3><input id="tx" maxlength="120">`,[['▶ Dengar',()=>{keep();say(k);edit(k)}],['💾 Simpan teks',()=>{keep();voices()}],['🎙️ Rekam (maks. 5 detik)',()=>record(k)],...(V.audio[k]?[['🗑️ Hapus rekaman',()=>{delete V.audio[k];saveV();edit(k)}]]:[]),['Kembali',voices]]);$('tx').value=V.text[k]||PH[k][1]}
+async function record(k){try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),m=new MediaRecorder(st),c=[];m.ondataavailable=e=>c.push(e.data);
+m.onstop=()=>{st.getTracks().forEach(t=>t.stop());const f=new FileReader();f.onload=()=>{V.audio[k]=f.result;const ok=saveV();modal(ok?'<p>✅ Rekaman tersimpan.</p>':'<p>Penyimpanan penuh, rekaman hilang saat game ditutup.</p>',[['▶ Dengar',()=>{say(k);edit(k)}],['Kembali',voices]])};f.readAsDataURL(new Blob(c,{type:m.mimeType}))};
+const stop=()=>{if(m.state!='inactive')m.stop()};m.start();modal('<h3>🔴 Sedang merekam…</h3>',[['⏹ Selesai',stop]]);setTimeout(stop,5000)}catch(e){modal('<p>Mikrofon tidak bisa dipakai. Izinkan mikrofon dan buka game lewat alamat https.</p>')}}
+addEventListener('click',()=>say('sapa'),{once:true,capture:true});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 home();
 </script></body></html>
